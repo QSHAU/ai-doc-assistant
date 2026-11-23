@@ -12,7 +12,7 @@ import type { StringValue } from 'ms';
   imports: [
     UsersModule, // чтобы получить UsersService (мы его там экспортировали)
     PassportModule,
-    // JwtModule настраиваем асинхронно, т.к. секрет берём из .env через ConfigService
+    // Настраиваем JwtModule через фабрику, чтобы Nest передал ей ConfigService. Фабрика здесь синхронная.
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

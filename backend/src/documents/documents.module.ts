@@ -7,6 +7,7 @@ import { AiModule } from '../ai/ai.module';
 @Module({
   imports: [AiModule],
   controllers: [DocumentsController],
+  exports: [DocumentsService],
   providers: [DocumentsService, DocumentParserService],
 })
 export class DocumentsModule {}
