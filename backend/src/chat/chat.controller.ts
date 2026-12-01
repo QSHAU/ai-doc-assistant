@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   Param,
   Post,
@@ -24,5 +25,13 @@ export class ChatController {
     @Body() dto: AskQuestionDTO,
   ) {
     return this.chatService.answer(documentId, user.id, dto.question);
+  }
+
+  @Get('/documents/:documentId/messages')
+  getHistory(
+    @Param('documentId') documentId: string,
+    @CurrentUser() user: { id: string },
+  ) {
+    return this.chatService.getHistory(documentId, user.id);
   }
 }

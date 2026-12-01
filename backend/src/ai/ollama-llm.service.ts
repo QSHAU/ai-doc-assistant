@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 
 interface MessageResponse {
   done: boolean;
+  done_reason: string;
   message: { content: string };
 }
 
@@ -65,6 +66,11 @@ export class OllamaLlmService implements LlmProvider {
       const body: unknown = await response.json();
 
       if (this.isMessageResponse(body)) {
+        if (body.done_reason === 'length') {
+          throw new Error('Ответ Ollama остановлен по лимиту токенов');
+        } else if (body.done_reason !== 'stop') {
+          throw new Error(body.done_reason);
+        }
         if (body.message.content.trim().length > 0) {
           return body.message.content;
         } else {
@@ -97,7 +103,9 @@ export class OllamaLlmService implements LlmProvider {
       !('message' in body) ||
       Array.isArray(body.message) ||
       typeof body.message !== 'object' ||
-      !body.message
+      !body.message ||
+      !('done_reason' in body) ||
+      typeof body.done_reason !== 'string'
     )
       return false;
     if ('content' in body.message && typeof body.message.content === 'string') {
